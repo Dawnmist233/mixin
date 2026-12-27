@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Mi 密信 · GitHub Pages 版</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#133736;--green:#006c59;--line:#d5e2df;--gray:#506d69;--wash:#f4f8f7}
+body{margin:0;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 90% 1%,#d9ede5,transparent 50%),#f0f5f3;min-height:100vh}
+main{width:min(940px,94%);margin:auto;padding:clamp(18px,5vh,64px) 0;padding-bottom:max(24px,env(safe-area-inset-bottom));}
+header,.row,.actions,.tabs,button,.mark,summary,.state{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:10px}
+header{margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:-1px}
+h2,label{font-size:16px;font-weight:650}
+.mark{gap:12px}
+.logo{width:50px;height:50px}
+small,.hint,.state,summary,footer{color:var(--gray);font-size:13px}
+.state{gap:8px}
+.state:before{content:'';width:8px;height:8px;background:#0aa57e;border-radius:50%;box-shadow:0 0 0 4px #d0ece2}
+section{background:white;border-radius:22px;border:1px solid #dbe7e2;box-shadow:0 10px 32px #19393308;padding:24px;margin-bottom:16px}
+.actions,.tabs{gap:8px}
+button,textarea,input{font:inherit;color:inherit}
+button{justify-content:center;gap:7px;border:0;cursor:pointer;border-radius:11px;padding:0 16px;min-height:44px;font-weight:600;background:#e4f3ed;color:var(--green);white-space:nowrap}
+button:hover:enabled{filter:brightness(.95)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #509a88;outline-offset:3px}
+button svg,label svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+label svg{vertical-align:-3px;margin-right:7px;color:var(--green)}
+.quiet{background:transparent;font-size:14px;min-height:32px;padding:0 4px}
+.keyrow{margin:12px 0 8px;display:flex;gap:10px}
+.entry{display:flex;align-items:center;flex:1;min-width:0;border-radius:12px;border:1px solid var(--line);background:var(--wash);padding:0 12px}
+.entry:focus-within,textarea:focus{border-color:#338877;box-shadow:0 0 0 3px #10816a14;outline:0}
+input{width:100%;min-width:0;outline:0;border:0;background:transparent;font:16px/1.6 Consolas,monospace;padding:10px 0}
+input::placeholder,textarea::placeholder{color:#708683;font:16px/1.6 -apple-system,sans-serif}
+.tabs{background:#eff4f2;padding:4px;border-radius:14px;gap:3px}
+.tabs button{font-size:14px;min-height:38px;background:transparent;color:var(--gray)}
+.tabs [aria-pressed=true]{color:#fff;background:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.pane{min-width:0}
+textarea{display:block;resize:vertical;min-height:140px;width:100%;height:clamp(160px,24vh,300px);margin:9px 0 14px;border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+textarea[readonly]{background:var(--wash)}
+textarea.code{font:16px/1.7 ui-monospace,Menlo,Consolas,monospace}
+.pane>button{width:100%;min-height:48px}
+.primary{background:var(--green);color:white}
+textarea{background:#fff} #note,#tip{font-size:14px;color:var(--green);margin-top:12px}
+#note:empty,#tip:empty{display:none}
+#note.bad,#tip.bad{color:#9d371a}
+details{padding:0 9px}
+summary{cursor:pointer;list-style:none;gap:8px;font-weight:600;width:fit-content}
+summary:before{content:'＋';font-size:18px}
+details[open] summary:before{content:'－'}
+ol{font-size:14px;color:var(--gray);padding-left:22px}
+li{margin-bottom:6px}
+footer{text-align:center;margin-top:22px}
+@media(max-width:700px){
+main{width:min(94%,540px);padding:18px 0}
+header{margin:0 4px 16px}
+h1{font-size:22px}
+.logo{width:42px;height:42px}
+.state{font-size:12px}
+section{padding:16px;border-radius:17px}
+.keyrow{flex-wrap:wrap}.entry{flex-basis:100%}.keyrow>button{flex:1}
+.grid{grid-template-columns:1fr;gap:18px;margin-top:16px}
+.tabs button{padding:0 10px}
+textarea{height:140px;min-height:96px;margin:6px 0 10px}
+#result{height:115px}
+.quiet{font-size:14px;min-height:44px}.tabs button{min-height:44px} main{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){.state{display:none}.tabs button{padding:0 7px}}
+@media print{body{display:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="6"/><path d="M12.5 10.5 21 2m-4 4 3 3m-6 0 2 2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></symbol>
+<symbol id="read" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+</svg>
+<main>
+<header>
+<div class="mark">
+<svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="17" fill="#103d37"/><rect x="10" y="15" width="36" height="26" rx="5" fill="#a6e2c8"/><path d="M10 20 28 33 46 20V18L28 29 10 18" fill="#103d37"/><path d="M11 17Q12 14 16 14H40Q44 14 45 17L28 29Z" fill="#fff"/><circle cx="28" cy="31" r="7" fill="#136b57"/><path fill="#ffdb89" d="M27 31a2 2 0 1 1 2 0l1 4h-4Z"/></svg>
+<h1>Mi 密信</h1>
+</div>
+<span class="state">本机加解密 · 不上传密钥</span>
+</header>
+<noscript><section role="alert">当前浏览器未运行 JavaScript，请在 Safari 中打开本网页。</section></noscript>
+<p id="support" role="status" style="margin:0 0 16px;color:#9d371a">正在检查浏览器加密环境…</p>
+<section>
+<div class="row"><label for="secret"><svg><use href="#key"/></svg>共享密钥</label><button id="clear" class="quiet"><svg><use href="#lock"/></svg>清空并锁定</button></div>
+<div class="keyrow">
+<div class="entry">
+<input id="secret" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="128" placeholder="粘贴 MK1. 开头的密钥" aria-describedby="keyhelp">
+<button id="show" class="quiet" aria-label="显示或隐藏密钥">显示</button>
+</div>
+<button id="generate">生成新密钥</button>
+<button id="copyKey" disabled><svg><use href="#copy"/></svg>复制密钥</button>
+</div>
+<p class="hint" id="keyhelp">粘贴原来配置好的 MK1 密钥即可与小mi、Teto 通信。不要重新生成，除非双方都准备换密钥。请勿把密钥发到聊天中。</p>
+<p id="tip" role="status"></p>
+<div class="row"><small>首次打开请先用临时密钥测试，不要直接输入正式密钥。</small><button class="quiet" id="selfTest" disabled>环境自检</button></div>
+</section>
+<section>
+<div class="row">
+<div class="tabs" role="group" aria-label="操作模式">
+<button id="sendMode" aria-pressed="true"><svg><use href="#send"/></svg>发密信</button>
+<button id="readMode" aria-pressed="false"><svg><use href="#read"/></svg>读密信</button>
+</div>
+<button class="quiet" id="reset">清空消息</button>
+</div>
+<div class="grid">
+<div class="pane">
+<div class="row"><label id="from" for="source">原文</label><small id="count">0 字节</small></div>
+<textarea id="source" placeholder="输入要发给小mi的消息…" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="100000"></textarea>
+<button disabled class="primary" id="go">加密消息 →</button>
+</div>
+<div class="pane">
+<div class="row"><label id="to" for="result">密文</label><small id="tag">等待加密</small></div>
+<textarea class="code" readonly id="result" placeholder="加密后，复制这里的密文发送给对方。" autocomplete="off" spellcheck="false"></textarea>
+<button disabled id="copyOut"><svg><use href="#copy"/></svg><span id="copyText">复制密文</span></button>
+</div>
+</div>
+<p id="note" role="status"></p>
+</section>
+<details><summary>首次使用与安全说明</summary>
+<ol>
+<li>由一方生成密钥，安全备份，并在小mi的可信本地环境中设置同一段密钥。不要把密钥发给聊天机器人或和密文一起发送。</li>
+<li>发密信时只传递 MI1. 开头的密文。收到回复后，切换到「读密信」，粘贴密文并解密。此工具不自动收发消息。</li>
+<li>网页不会主动保存密钥与消息，关闭或闲置 10 分钟会清空页面；切到后台会隐藏密钥。剪贴板和其他软件的记录需自行清理。丢失密钥后旧消息无法恢复。</li>
+<li>持有密钥的人都能读取和生成消息，旧消息也可被重复发送。涉及付款、删除等操作请另外核实。解密后交给云端 AI 的内容仍可被其处理。</li>
+</ol></details>
+<footer>AES-256-GCM　·　GitHub Pages 版<br>加载网页需要联网 · 加解密仅在本机 · 闲置 10 分钟自动锁定</footer>
+</main>
+<script>
+'use strict';
+// MiXin v1. Browser Web Crypto or Node.js 20+. No dependencies.
+const MiXin = (() => {
+  const wc = globalThis.crypto;
+  const utf8 = new TextEncoder();
+  const prefix = 'MI1.';
+  const max = 65536;
+  function encode(bytes) {
+    let s = '';
+    for (const b of bytes) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(s) {
+    if (!/^[A-Za-z0-9_-]+$/.test(s)) throw Error('格式错误');
+    const a = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    if (encode(a) !== s) throw Error('编码错误');
+    return a;
+  }
+  function generate() {
+    return 'MK1.' + encode(wc.getRandomValues(new Uint8Array(32)));
+  }
+  async function load(secret) {
+    const s = secret.trim();
+    if (!/^MK1\.[A-Za-z0-9_-]{43}$/.test(s)) throw Error('请使用 MK1. 开头的完整随机密钥');
+    const raw = decode(s.slice(4));
+    try {
+      return await wc.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    } finally { raw.fill(0); }
+  }
+  function params(iv) {
+    return {name:'AES-GCM', iv, additionalData:utf8.encode(prefix), tagLength:128};
+  }
+  async function seal(key, text) {
+    if (typeof text !== 'string' || !text || text.length > max) throw Error('请输入 1 至 65536 字节的消息');
+    if (/^\s*MK1\./.test(text)) throw Error('请勿把密钥作为消息发送');
+    const bytes = utf8.encode(text);
+    if (bytes.length > max) throw Error('消息超过 64 KiB，请分开发送');
+    const iv = wc.getRandomValues(new Uint8Array(12));
+    const body = await wc.subtle.encrypt(params(iv), key, bytes);
+    const packet = new Uint8Array(12 + body.byteLength);
+    packet.set(iv);
+    packet.set(new Uint8Array(body), 12);
+    return prefix + encode(packet);
+  }
+  async function open(key, message) {
+    try {
+      if (typeof message !== 'string' || message.length > 100000) throw Error();
+      const s = message.replace(/[ \r\n\t]/g, '');
+      if (!s.startsWith(prefix)) throw Error();
+      const packet = decode(s.slice(4));
+      if (packet.length < 29 || packet.length > max + 28) throw Error();
+      const data = await wc.subtle.decrypt(params(packet.slice(0,12)), key, packet.subarray(12));
+      return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(data);
+    } catch { throw Error('解密失败，请检查共享密钥和密文是否完整'); }
+  }
+  return Object.freeze({generate, load, seal, open});
+})();
+if (typeof module !== 'undefined') module.exports = MiXin;
+const $ = id => document.getElementById(id);
+const secret = $('secret'), src = $('source'), dst = $('result');
+const ready = location.protocol === 'https:' && /^[a-z0-9-]+\.github\.io$/i.test(location.hostname) &&
+  globalThis.isSecureContext === true && !!globalThis.crypto?.subtle && !!globalThis.crypto?.getRandomValues;
+const support = $('support');
+support.hidden = ready;
+support.textContent = ready ? '' : '当前环境不支持安全加密。请确认使用正确的 HTTPS 网页，并尝试 Safari。';
+let reading = false, revision = 0, idle, lastActive = Date.now();
+const drafts = ['', ''];
+function say(msg='', bad=false, target='note') {
+  $(target).textContent = msg;
+  $(target).className = bad ? 'bad' : '';
+}
+function hide() {
+  secret.type = 'password';
+  $('show').textContent = '显示';
+}
+function invalidate() {
+  revision++;
+  say();
+  dst.value = '';
+  $('copyOut').disabled = true;
+  $('copyKey').disabled = !ready || !secret.value.trim();
+  $('go').disabled = !ready || !secret.value.trim() || !src.value;
+  $('count').textContent = new TextEncoder().encode(src.value).length + ' 字节';
+  $('tag').textContent = reading ? '等待解密' : '等待加密';
+}
+function mode(next) {
+  if (reading === next) return;
+  drafts[+reading] = src.value;
+  reading = next;
+  src.value = drafts[+reading];
+  $('sendMode').setAttribute('aria-pressed',String(!reading));
+  $('readMode').setAttribute('aria-pressed',String(reading));
+  $('from').textContent = reading ? '密文' : '原文';
+  $('to').textContent = reading ? '原文' : '密文';
+  src.classList.toggle('code', reading);
+  dst.classList.toggle('code', !reading);
+  src.placeholder = reading ? '粘贴 MI1. 开头的完整密文…' : '输入要发给小mi的消息…';
+  dst.placeholder = reading ? '验证通过后，在这里阅读消息。' : '加密后，复制这里的密文发送给对方。';
+  $('copyText').textContent = reading ? '复制原文' : '复制密文';
+  $('go').textContent = reading ? '解密消息 →' : '加密消息 →';
+  invalidate();
+  src.focus();
+}
+function clearMessages() {
+  drafts.fill('');
+  src.value = '';
+  invalidate();
+}
+function lock() {
+  clearTimeout(idle);
+  secret.value = '';
+  hide();
+  clearMessages();
+  say(ready ? '页面已清空。已复制的内容仍可能保留在剪贴板中。' : '当前环境不支持安全加密，请尝试 Safari。', !ready, 'tip');
+}
+function activity() {
+  lastActive = Date.now();
+  clearTimeout(idle);
+  idle = setTimeout(lock, 600000);
+}
+$('generate').onclick = () => {
+  if (secret.value && !confirm('替换当前密钥？请确认旧密钥已安全保存，否则将无法解密旧消息。')) return;
+  secret.value = MiXin.generate();
+  hide();
+  invalidate();
+  say('新密钥已生成，仅此页面持有。请立即安全备份，并在另一端配置相同密钥。',false,'tip');
+};
+$('show').onclick = () => {
+  if (secret.type === 'password') {
+    secret.type = 'text';
+    $('show').textContent = '隐藏';
+  } else hide();
+};
+secret.oninput = () => { invalidate(); say('',false,'tip'); };
+src.oninput = invalidate;
+$('reset').onclick = clearMessages;
+$('clear').onclick = lock;
+$('sendMode').onclick = () => mode(false);
+$('readMode').onclick = () => mode(true);
+$('go').onclick = async () => {
+  hide();
+  invalidate();
+  const n = revision;
+  $('go').disabled = true;
+  try {
+    const key = await MiXin.load(secret.value);
+    if (revision !== n) return;
+    const result = await (reading ? MiXin.open : MiXin.seal)(key, src.value);
+    if (revision !== n) return;
+    dst.value = result;
+    $('copyOut').disabled = false;
+    $('tag').textContent = reading ? '已验证并解密' : '已加密';
+    say(reading ? '解密成功。请核实消息来源和时间。' : '请将 MI1. 开头的完整密文发给对方。');
+    if (matchMedia('(max-width:700px)').matches) dst.scrollIntoView({block:'nearest'});
+  } catch(e) {
+    if (revision === n) say(e.message,true);
+  } finally {
+    if (revision === n) $('go').disabled = false;
+  }
+};
+async function copy(isKey) {
+  const field = isKey ? secret : dst;
+  const target = isKey ? 'tip' : 'note';
+  const n = revision;
+  if (isKey) {
+    // Validate the canonical MK1 synchronously so the iOS clipboard retains the tap gesture.
+    if (!/^MK1\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret.value.trim())) {
+      return say('请使用 MK1. 开头的完整随机密钥',true,target);
+    }
+    if (n !== revision || !confirm('密钥可能保留在系统剪贴板历史中。只粘贴到可信的密钥存储或配置界面，继续复制？')) return;
+  }
+  try {
+    await navigator.clipboard.writeText(isKey ? secret.value.trim() : dst.value);
+    if (revision === n) say(isKey ? '密钥已复制。使用后请及时清理剪贴板。' : (reading ? '已复制解密后的原文。' : '密文已复制，可粘贴发送。'),false,target);
+  } catch {
+    if (revision !== n) return;
+    if (isKey) { secret.type='text'; $('show').textContent='隐藏'; }
+    field.focus();
+    field.select();
+    try { field.setSelectionRange(0,field.value.length); } catch {}
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    say(copied ? '已复制。' : '请长按已选中的文字，在系统菜单点「复制」。', !copied,target);
+  }
+}
+$('copyKey').onclick = () => copy(true);
+$('copyOut').onclick = () => copy(false);
+for (const event of ['keydown','pointerdown','input']) addEventListener(event,activity);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else { if (Date.now()-lastActive >= 600000) lock(); activity(); } });
+addEventListener('pagehide',lock);
+addEventListener('pageshow', () => {
+  lock();
+  if (ready) say('',false,'tip');
+  activity();
+});
+$('generate').disabled = !ready;
+$('selfTest').disabled = !ready;
+$('selfTest').onclick = async () => {
+  try {
+    const k = await MiXin.load(MiXin.generate());
+    const x = 'MiXin 浏览器测试 ✅';
+    if (await MiXin.open(k,await MiXin.seal(k,x)) !== x) throw Error();
+    say('自检通过：本机加密和解密正常，未使用正式密钥。',false,'tip');
+  } catch { say('自检失败，请尝试 Safari。',true,'tip'); }
+};
+lock();
+if (ready) say('',false,'tip');
+activity();
+</script>
+</body>
+</html>
