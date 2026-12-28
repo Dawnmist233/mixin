@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>Mi 密信 · GitHub Pages 版</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7PMg/XS1rzWveFvmpY+FitZObCGlrKqKGPJ2ZI2Yi0A='; style-src 'sha256-tKfdW9HdbIF3BcRLKo8GAf7mq6dD8HSnMV2pm0SIpi8='; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Mi 密信 · 文本与文件</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#133736;--green:#006c59;--line:#d5e2df;--gray:#506d69;--wash:#f4f8f7}
@@ -73,10 +74,51 @@ textarea{height:140px;min-height:96px;margin:6px 0 10px}
 }
 @media(max-width:370px){.state{display:none}.tabs button{padding:0 7px}}
 @media print{body{display:none}}
+[hidden],.icons{display:none!important}
+fieldset{padding:0;border:0;min-width:0;margin:0}
+#support,.warning,.bad{color:#933614;background:#fff4eb;padding:10px 12px;border-radius:10px;font-size:14px}
+#support,.warning{margin:0 0 14px}
+.modebar{margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:15px}
+#keys>div+div{margin-top:12px}
+#keys .keyrow{margin-top:7px}
+#selfTest{flex-shrink:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.right{display:flex;flex-direction:column}
+.right textarea{flex:1}
+.pair textarea:not([readonly]){height:122px;min-height:96px}
+#fileBoxes{display:grid;gap:12px;margin:20px 0 12px}
+.pair #fileBoxes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picker{width:100%;min-height:158px;border:1.5px dashed #8abaaa;background:#f4faf7;white-space:normal;flex-direction:column;padding:16px 12px}
+.picker.drag{background:#def2e9;border-color:var(--green)}
+.picker span{font-size:14px;font-weight:400;overflow-wrap:anywhere;max-width:100%;color:var(--gray);unicode-bidi:isolate}
+.actions{margin-top:16px}
+.actions button{flex:1;min-width:0}
+#download{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding:14px;background:var(--wash);border-radius:12px}
+#download>div{min-width:0;overflow-wrap:anywhere}
+#save{padding:11px 18px;border-radius:11px;background:var(--green);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;text-align:center}
+#save:focus-visible{outline:3px solid #509a88;outline-offset:3px}
+@media(max-width:700px){
+main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.grid,.pair #fileBoxes{grid-template-columns:minmax(0,1fr)}
+.right textarea{flex:none}
+.modebar{margin-bottom:12px;padding-bottom:10px}
+.picker{min-height:112px}
+#download{align-items:stretch;flex-direction:column}
+.tabs button{padding:0 9px}
+.modebar .quiet svg{display:none}
+.row{gap:6px}
+.pair .keyrow>button{min-height:44px}
+}
+@media(max-width:455px){
+.tabs button svg{display:none}.tabs button{padding:0 8px}
+.keyrow>button{padding:0 7px;font-size:14px}
+}
+@media(max-width:365px){section{padding:12px}.tabs button{padding:0 6px}.modebar .tabs button,.modebar .quiet{font-size:13px}button{gap:4px}.actions button{padding:0 5px}}
+
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg class="icons" aria-hidden="true">
 <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
 <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="6"/><path d="M12.5 10.5 21 2m-4 4 3 3m-6 0 2 2"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
@@ -91,262 +133,484 @@ textarea{height:140px;min-height:96px;margin:6px 0 10px}
 </div>
 <span class="state">本机加解密 · 不上传密钥</span>
 </header>
-<noscript><section role="alert">当前浏览器未运行 JavaScript，请在 Safari 中打开本网页。</section></noscript>
-<p id="support" role="status" style="margin:0 0 16px;color:#9d371a">正在检查浏览器加密环境…</p>
+<noscript><section role="alert">请在开启 JavaScript 且支持 Web Crypto 的浏览器里打开本页。</section></noscript>
+<p id="support" role="alert">正在检查本地加密支持。若提示一直显示，请用新版 Safari、Edge 或 Chrome 打开。</p>
+<fieldset id="app" disabled>
 <section>
-<div class="row"><label for="secret"><svg><use href="#key"/></svg>共享密钥</label><button id="clear" class="quiet"><svg><use href="#lock"/></svg>清空并锁定</button></div>
+<div class="row modebar">
+<div class="tabs" role="group" aria-label="密钥模式">
+<button id="single" aria-pressed="true">常规 / 解密</button><button id="dual" aria-pressed="false">双密钥制作</button>
+</div>
+<button id="clear" class="quiet"><svg><use href="#lock"/></svg>清空并锁定</button>
+</div>
+<p class="warning" id="dualHint" hidden>用两把不同密钥分别保护两份内容。外部可识别双记录及长度，不提供严格的可否认加密。</p>
+<div id="keys">
+<div>
+<label for="secret"><svg><use href="#key"/></svg><span id="keyTitle">共享密钥</span></label>
 <div class="keyrow">
-<div class="entry">
-<input id="secret" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="128" placeholder="粘贴 MK1. 开头的密钥" aria-describedby="keyhelp">
-<button id="show" class="quiet" aria-label="显示或隐藏密钥">显示</button>
+<div class="entry"><input id="secret" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 MK1. 开头的密钥" aria-describedby="keyhelp"><button id="show" class="quiet" aria-label="显示或隐藏第一把密钥">显示</button></div>
+<button id="generate">生成新密钥</button><button id="copyKey" disabled><svg><use href="#copy"/></svg>复制密钥</button>
 </div>
-<button id="generate">生成新密钥</button>
-<button id="copyKey" disabled><svg><use href="#copy"/></svg>复制密钥</button>
 </div>
-<p class="hint" id="keyhelp">粘贴原来配置好的 MK1 密钥即可与小mi、Teto 通信。不要重新生成，除非双方都准备换密钥。请勿把密钥发到聊天中。</p>
+<div id="keyB" hidden>
+<label for="secretB"><svg><use href="#key"/></svg>诱饵密钥 B</label>
+<div class="keyrow">
+<div class="entry"><input id="secretB" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="粘贴另一把 MK1. 密钥" aria-describedby="keyhelp"><button id="showB" class="quiet" aria-label="显示或隐藏密钥 B">显示</button></div>
+<button id="generateB">生成密钥 B</button><button id="copyKeyB" disabled><svg><use href="#copy"/></svg>复制密钥 B</button>
+</div>
+</div>
+</div>
+<div class="row"><small id="keyhelp">已有 MK1. 可直接粘贴。首次使用请先自检，新密钥请单独备份。</small><button id="selfTest" class="quiet">环境自检</button></div>
 <p id="tip" role="status"></p>
-<div class="row"><small>首次打开请先用临时密钥测试，不要直接输入正式密钥。</small><button class="quiet" id="selfTest" disabled>环境自检</button></div>
 </section>
 <section>
 <div class="row">
-<div class="tabs" role="group" aria-label="操作模式">
-<button id="sendMode" aria-pressed="true"><svg><use href="#send"/></svg>发密信</button>
+<div class="tabs" role="group" aria-label="操作">
+<button id="sendMode" aria-pressed="true"><svg><use href="#send"/></svg><span id="sendTitle">发密信</span></button>
 <button id="readMode" aria-pressed="false"><svg><use href="#read"/></svg>读密信</button>
+<button id="fileMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM4 11h16"/></svg>文件</button>
 </div>
-<button class="quiet" id="reset">清空消息</button>
-</div>
-<div class="grid">
+<button class="quiet" id="reset">清空内容</button></div>
+<div id="textPane" class="grid">
 <div class="pane">
 <div class="row"><label id="from" for="source">原文</label><small id="count">0 字节</small></div>
-<textarea id="source" placeholder="输入要发给小mi的消息…" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="100000"></textarea>
-<button disabled class="primary" id="go">加密消息 →</button>
+<textarea id="source" placeholder="输入消息，最多 64 KiB" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off"></textarea>
+<div id="extra" hidden>
+<div class="row"><label for="sourceB">诱饵文本 B</label><small id="countB">0 字节</small></div>
+<textarea id="sourceB" placeholder="输入自定义诱饵，最多 64 KiB" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off"></textarea>
 </div>
-<div class="pane">
+<button class="primary" id="go">加密消息 →</button>
+</div>
+<div class="pane right">
 <div class="row"><label id="to" for="result">密文</label><small id="tag">等待加密</small></div>
-<textarea class="code" readonly id="result" placeholder="加密后，复制这里的密文发送给对方。" autocomplete="off" spellcheck="false"></textarea>
+<textarea class="code" readonly id="result" placeholder="加密后复制完整密文。" autocomplete="off" spellcheck="false"></textarea>
 <button disabled id="copyOut"><svg><use href="#copy"/></svg><span id="copyText">复制密文</span></button>
 </div>
 </div>
+<div id="filePane" hidden>
+<div id="fileBoxes">
+<div><input type="file" id="fileA" hidden><button class="picker" id="chooseA"><b id="fileLabel">选择原文件或 .LHQ</b><span id="nameA">点击选择或拖放文件</span></button></div>
+<div id="secondFile" hidden><input type="file" id="fileB" hidden><button id="chooseB" class="picker"><b>选择诱饵文件 B</b><span id="nameB">点击选择或拖放文件</span></button></div>
+</div>
+<p class="hint" id="limits">每份原文件最大 64 MiB。文件会整体读入内存，大文件建议使用电脑处理。</p>
+<div class="actions"><button id="encrypt" class="primary">加密文件</button><button id="decrypt">解密文件</button></div>
+<div id="download" hidden><div><strong id="outName"></strong><p class="hint" id="outHint"></p></div><a id="save" draggable="false">下载文件</a></div>
+</div>
 <p id="note" role="status"></p>
 </section>
+</fieldset>
 <details><summary>首次使用与安全说明</summary>
 <ol>
-<li>由一方生成密钥，安全备份，并在小mi的可信本地环境中设置同一段密钥。不要把密钥发给聊天机器人或和密文一起发送。</li>
-<li>发密信时只传递 MI1. 开头的密文。收到回复后，切换到「读密信」，粘贴密文并解密。此工具不自动收发消息。</li>
-<li>网页不会主动保存密钥与消息，关闭或闲置 10 分钟会清空页面；切到后台会隐藏密钥。剪贴板和其他软件的记录需自行清理。丢失密钥后旧消息无法恢复。</li>
-<li>持有密钥的人都能读取和生成消息，旧消息也可被重复发送。涉及付款、删除等操作请另外核实。解密后交给云端 AI 的内容仍可被其处理。</li>
+<li>GitHub Pages 静态代码公开，联网打开时托管方会收到页面请求。本页不上传密钥、文本或文件。请核实网址与页面来源，敏感用途可在可信设备保存并检查 HTML 后离线打开。</li>
+<li>常规模式沿用 MK1. 密钥，生成 MI1. 文本或 LHQ1 文件。双密钥模式生成 MI2. 文本或 LHQ2 文件。两种文件后缀都是 .LHQ，旧版无法读取双密钥格式。</li>
+<li>制作双密钥内容时，A 对应真实内容，B 对应自定义诱饵。请分别生成和保管两把密钥。解密时回到常规模式，只输入其中一把密钥，点「读密信」或「文件」。任何其他密钥均应认证失败。</li>
+<li>双密钥格式及两段长度公开可见。解出其中一份不能证明不存在其他内容。持钥人可以生成密文，认证成功不保证来源和文件安全，也无法防止重放。请核实文件来源再打开。</li>
+<li>每段原文为 1 至 65,536 个 UTF-8 字节。每份文件最多 64 MiB，双文件合计最多 128 MiB。文件名与内容一起加密。大文件可能需要数百 MiB 内存，手机可能关闭页面。请先备份密钥，确认可解密再处理原件。</li>
+<li>本页不主动保存密钥和消息。关闭页面或闲置 10 分钟会清空，切到后台会隐藏密钥。剪贴板、键盘、浏览器扩展和下载记录需要另行管理。遗失密钥无法找回，不要将密钥与密文一起发送。</li>
 </ol></details>
-<footer>AES-256-GCM　·　GitHub Pages 版<br>加载网页需要联网 · 加解密仅在本机 · 闲置 10 分钟自动锁定</footer>
+<footer>AES-256-GCM　·　MI1 / MI2　·　LHQ1 / LHQ2<br>本机处理 · 闲置 10 分钟自动锁定</footer>
 </main>
 <script>
 'use strict';
-// MiXin v1. Browser Web Crypto or Node.js 20+. No dependencies.
-const MiXin = (() => {
-  const wc = globalThis.crypto;
-  const utf8 = new TextEncoder();
-  const prefix = 'MI1.';
-  const max = 65536;
-  function encode(bytes) {
-    let s = '';
-    for (const b of bytes) s += String.fromCharCode(b);
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function decode(s) {
-    if (!/^[A-Za-z0-9_-]+$/.test(s)) throw Error('格式错误');
-    const a = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    if (encode(a) !== s) throw Error('编码错误');
-    return a;
-  }
-  function generate() {
-    return 'MK1.' + encode(wc.getRandomValues(new Uint8Array(32)));
-  }
-  async function load(secret) {
-    const s = secret.trim();
-    if (!/^MK1\.[A-Za-z0-9_-]{43}$/.test(s)) throw Error('请使用 MK1. 开头的完整随机密钥');
-    const raw = decode(s.slice(4));
-    try {
-      return await wc.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
-    } finally { raw.fill(0); }
-  }
-  function params(iv) {
-    return {name:'AES-GCM', iv, additionalData:utf8.encode(prefix), tagLength:128};
-  }
-  async function seal(key, text) {
-    if (typeof text !== 'string' || !text || text.length > max) throw Error('请输入 1 至 65536 字节的消息');
-    if (/^\s*MK1\./.test(text)) throw Error('请勿把密钥作为消息发送');
-    const bytes = utf8.encode(text);
-    if (bytes.length > max) throw Error('消息超过 64 KiB，请分开发送');
-    const iv = wc.getRandomValues(new Uint8Array(12));
-    const body = await wc.subtle.encrypt(params(iv), key, bytes);
-    const packet = new Uint8Array(12 + body.byteLength);
-    packet.set(iv);
-    packet.set(new Uint8Array(body), 12);
-    return prefix + encode(packet);
-  }
-  async function open(key, message) {
-    try {
-      if (typeof message !== 'string' || message.length > 100000) throw Error();
-      const s = message.replace(/[ \r\n\t]/g, '');
-      if (!s.startsWith(prefix)) throw Error();
-      const packet = decode(s.slice(4));
-      if (packet.length < 29 || packet.length > max + 28) throw Error();
-      const data = await wc.subtle.decrypt(params(packet.slice(0,12)), key, packet.subarray(12));
-      return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(data);
-    } catch { throw Error('解密失败，请检查共享密钥和密文是否完整'); }
-  }
-  return Object.freeze({generate, load, seal, open});
-})();
-if (typeof module !== 'undefined') module.exports = MiXin;
+(() => {
 const $ = id => document.getElementById(id);
-const secret = $('secret'), src = $('source'), dst = $('result');
-const ready = location.protocol === 'https:' && /^[a-z0-9-]+\.github\.io$/i.test(location.hostname) &&
-  globalThis.isSecureContext === true && !!globalThis.crypto?.subtle && !!globalThis.crypto?.getRandomValues;
-const support = $('support');
-support.hidden = ready;
-support.textContent = ready ? '' : '当前环境不支持安全加密。请确认使用正确的 HTTPS 网页，并尝试 Safari。';
-let reading = false, revision = 0, idle, lastActive = Date.now();
-const drafts = ['', ''];
-function say(msg='', bad=false, target='note') {
-  $(target).textContent = msg;
-  $(target).className = bad ? 'bad' : '';
+const wc = globalThis.crypto;
+const home = location.protocol === 'file:' ||
+ (location.protocol === 'https:' && location.hostname === 'dawnmist233.github.io' && /^\/mixin\/(?:index\.html)?$/.test(location.pathname));
+if (!home || !isSecureContext || self !== top || !wc?.subtle || !wc?.getRandomValues ||
+    !globalThis.TextEncoder || !globalThis.TextDecoder || !Blob.prototype.arrayBuffer) {
+  $('support').textContent='当前打开方式不支持安全加密。请用新版浏览器直接打开官方 HTTPS 页面或可信本地 HTML。';
+  return;
 }
-function hide() {
-  secret.type = 'password';
-  $('show').textContent = '显示';
+const UTF=new TextEncoder(), MAX=65536, LIMIT=67108864, MAXP=LIMIT+1030, CAP=164+2*MAXP;
+const random=n=>wc.getRandomValues(new Uint8Array(n));
+const clean=b=>b?.fill(0);
+const auth='认证失败。密钥不匹配，或密文已被改动。';
+const format='格式或长度错误，请检查密文是否完整。';
+class Notice extends Error {}
+function check(ok,message=format){if(!ok)throw new Notice(message)}
+function decodeUTF(b){
+  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b)}
+  catch{throw new Notice('无法读取有效的 UTF-8 内容。')}
 }
-function invalidate() {
-  revision++;
-  say();
-  dst.value = '';
-  $('copyOut').disabled = true;
-  $('copyKey').disabled = !ready || !secret.value.trim();
-  $('go').disabled = !ready || !secret.value.trim() || !src.value;
-  $('count').textContent = new TextEncoder().encode(src.value).length + ' 字节';
-  $('tag').textContent = reading ? '等待解密' : '等待加密';
+function encode(b){
+  let s='';
+  for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-function mode(next) {
-  if (reading === next) return;
-  drafts[+reading] = src.value;
-  reading = next;
-  src.value = drafts[+reading];
-  $('sendMode').setAttribute('aria-pressed',String(!reading));
-  $('readMode').setAttribute('aria-pressed',String(reading));
-  $('from').textContent = reading ? '密文' : '原文';
-  $('to').textContent = reading ? '原文' : '密文';
-  src.classList.toggle('code', reading);
-  dst.classList.toggle('code', !reading);
-  src.placeholder = reading ? '粘贴 MI1. 开头的完整密文…' : '输入要发给小mi的消息…';
-  dst.placeholder = reading ? '验证通过后，在这里阅读消息。' : '加密后，复制这里的密文发送给对方。';
-  $('copyText').textContent = reading ? '复制原文' : '复制密文';
-  $('go').textContent = reading ? '解密消息 →' : '加密消息 →';
-  invalidate();
-  src.focus();
+function decode(s){
+  check(/^[\w-]+$/.test(s) && s.length%4!==1);
+  const b=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  check(encode(b)===s);
+  return b;
 }
-function clearMessages() {
-  drafts.fill('');
-  src.value = '';
-  invalidate();
+const validKey=s=>/^MK1\.[a-zA-Z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(s);
+function generate(){
+  const b=random(32);
+  try{return 'MK1.'+encode(b)}finally{clean(b)}
 }
-function lock() {
-  clearTimeout(idle);
-  secret.value = '';
-  hide();
-  clearMessages();
-  say(ready ? '页面已清空。已复制的内容仍可能保留在剪贴板中。' : '当前环境不支持安全加密，请尝试 Safari。', !ready, 'tip');
+async function load(s){
+  check(validKey(s),'请提供完整且有效的 MK1. 密钥。');
+  const b=decode(s.slice(4));
+  try{return await wc.subtle.importKey('raw',b,'AES-GCM',false,['encrypt','decrypt'])}finally{clean(b)}
 }
-function activity() {
-  lastActive = Date.now();
-  clearTimeout(idle);
-  idle = setTimeout(lock, 600000);
+async function keys(a,b){
+  a=a.trim();
+  if(b===undefined)return [await load(a)];
+  b=b.trim();
+  check(validKey(a)&&validKey(b)&&a!==b,'请提供两把不同的有效 MK1. 密钥。');
+  return Promise.all([load(a),load(b)]);
 }
-$('generate').onclick = () => {
-  if (secret.value && !confirm('替换当前密钥？请确认旧密钥已安全保存，否则将无法解密旧消息。')) return;
-  secret.value = MiXin.generate();
-  hide();
-  invalidate();
-  say('新密钥已生成，仅此页面持有。请立即安全备份，并在另一端配置相同密钥。',false,'tip');
-};
-$('show').onclick = () => {
-  if (secret.type === 'password') {
-    secret.type = 'text';
-    $('show').textContent = '隐藏';
-  } else hide();
-};
-secret.oninput = () => { invalidate(); say('',false,'tip'); };
-src.oninput = invalidate;
-$('reset').onclick = clearMessages;
-$('clear').onclick = lock;
-$('sendMode').onclick = () => mode(false);
-$('readMode').onclick = () => mode(true);
-$('go').onclick = async () => {
-  hide();
-  invalidate();
-  const n = revision;
-  $('go').disabled = true;
-  try {
-    const key = await MiXin.load(secret.value);
-    if (revision !== n) return;
-    const result = await (reading ? MiXin.open : MiXin.seal)(key, src.value);
-    if (revision !== n) return;
-    dst.value = result;
-    $('copyOut').disabled = false;
-    $('tag').textContent = reading ? '已验证并解密' : '已加密';
-    say(reading ? '解密成功。请核实消息来源和时间。' : '请将 MI1. 开头的完整密文发给对方。');
-    if (matchMedia('(max-width:700px)').matches) dst.scrollIntoView({block:'nearest'});
-  } catch(e) {
-    if (revision === n) say(e.message,true);
-  } finally {
-    if (revision === n) $('go').disabled = false;
-  }
-};
-async function copy(isKey) {
-  const field = isKey ? secret : dst;
-  const target = isKey ? 'tip' : 'note';
-  const n = revision;
-  if (isKey) {
-    // Validate the canonical MK1 synchronously so the iOS clipboard retains the tap gesture.
-    if (!/^MK1\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret.value.trim())) {
-      return say('请使用 MK1. 开头的完整随机密钥',true,target);
+const params=(iv,aad)=>({name:'AES-GCM',iv,additionalData:aad,tagLength:128});
+function macKey(k){return wc.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
+function aad(h,i){const a=new Uint8Array(13);a.set(h.subarray(0,12));a[12]=i;return a}
+async function seal(ks,kind,parts,current){
+  const pair=ks.length===2;
+  const out=new Uint8Array((pair?164:32)+parts.reduce((n,v)=>n+v.length,0));
+  out.set(UTF.encode(kind));
+  const view=new DataView(out.buffer);
+  const order=pair?(random(1)[0]&1?[1,0]:[0,1]):[0];
+  if(pair)order.forEach((j,i)=>view.setUint32(4+i*4,60+parts[j].length));
+  const k=pair?random(32):null;
+  let offset=pair?12:4;
+  try{
+    for(const [i,j] of order.entries()){
+      check(current());
+      const iv=random(12);
+      const p=parts[j],plain=pair?new Uint8Array(32+p.length):p;
+      try{
+        if(pair){plain.set(k);plain.set(p,32);clean(p)}
+        const body=await wc.subtle.encrypt(params(iv,pair?aad(out,i):out.subarray(0,4)),ks[j],plain);
+        out.set(iv,offset);out.set(new Uint8Array(body),offset+12);
+        offset+=body.byteLength+12;
+      }finally{clean(plain)}
     }
-    if (n !== revision || !confirm('密钥可能保留在系统剪贴板历史中。只粘贴到可信的密钥存储或配置界面，继续复制？')) return;
+    check(current());
+    if(pair)out.set(new Uint8Array(await wc.subtle.sign('HMAC',await macKey(k),out.subarray(0,offset))),offset);
+    return out;
+  }finally{clean(k)}
+}
+async function open(key,packet,file,current){
+  const kind=String.fromCharCode(...packet.subarray(0,4)),pair=kind===(file?'LHQ2':'MI2.');
+  check(pair||kind===(file?'LHQ1':'MI1.'));
+  const min=file?7:1,max=file?MAXP:MAX,sz=packet.length;
+  let slots;
+  if(pair){
+    check(sz>=164+2*min && sz<=164+2*max);
+    const v=new DataView(packet.buffer,packet.byteOffset,packet.byteLength);
+    const n=v.getUint32(4),m=v.getUint32(8);
+    check(n>=min+60&&n<=max+60&&m>=min+60&&m<=max+60&&sz===44+n+m);
+    slots=[packet.subarray(12,12+n),packet.subarray(12+n,sz-32)];
+  }else{
+    check(sz>=32+min&&sz<=32+max);
+    slots=[packet.subarray(4)];
   }
-  try {
-    await navigator.clipboard.writeText(isKey ? secret.value.trim() : dst.value);
-    if (revision === n) say(isKey ? '密钥已复制。使用后请及时清理剪贴板。' : (reading ? '已复制解密后的原文。' : '密文已复制，可粘贴发送。'),false,target);
-  } catch {
-    if (revision !== n) return;
-    if (isKey) { secret.type='text'; $('show').textContent='隐藏'; }
-    field.focus();
-    field.select();
-    try { field.setSelectionRange(0,field.value.length); } catch {}
-    let copied = false;
-    try { copied = document.execCommand('copy'); } catch {}
-    say(copied ? '已复制。' : '请长按已选中的文字，在系统菜单点「复制」。', !copied,target);
+  let hit;
+  try{
+    for(const [i,slot] of slots.entries()){
+      check(current());
+      let plain;
+      try{
+        plain=new Uint8Array(await wc.subtle.decrypt(params(slot.subarray(0,12),pair?aad(packet,i):packet.subarray(0,4)),key,slot.subarray(12)));
+      }catch(e){if(e.name==='OperationError')continue;throw e}
+      if(hit){clean(plain);throw new Notice(auth)}
+      hit=plain;
+    }
+    check(hit,auth);
+    if(pair){
+      check(current());
+      const h=await macKey(hit.subarray(0,32));
+      check(await wc.subtle.verify('HMAC',h,packet.subarray(sz-32),packet.subarray(0,sz-32)),auth);
+      hit.fill(0,0,32);
+    }
+    const payload=hit.subarray(pair?32:0);
+    hit=null;
+    return payload;
+  }finally{clean(hit)}
+}
+function textBytes(s){
+  check(s.length&&s.length<=MAX,'每段原文须为 1 至 65,536 个 UTF-8 字节。');
+  check(!/^\s*MK1\./.test(s),'请勿把密钥作为消息发送。');
+  const b=UTF.encode(s);check(b.length<=MAX,'每段原文最多 64 KiB，请分开发送。');return b;
+}
+async function encryptText(ks,strings,current){
+  const prefix=ks.length===2?'MI2.':'MI1.',parts=[];
+  try{
+    for(const s of strings)parts.push(textBytes(s));
+    const packet=await seal(ks,prefix,parts,current);
+    return prefix+encode(packet.subarray(4));
+  }finally{parts.forEach(clean)}
+}
+async function decryptText(key,s,current){
+  check(s.length<=200000,'密文超过 200,000 个字符。');
+  const str=s.replace(/[ \n\r\t]/g,''),prefix=str.slice(0,4);
+  check(prefix==='MI1.'||prefix==='MI2.','请粘贴完整的 MI1. 或 MI2. 密文。');
+  check(prefix!=='MI1.'||s.length<=100000);
+  const data=decode(str.slice(4)),packet=new Uint8Array(4+data.length);
+  packet.set(UTF.encode(prefix));packet.set(data,4);
+  const b=await open(key,packet,false,current);
+  try{return decodeUTF(b)}finally{clean(b)}
+}
+function safeName(name){
+  const invalid=/[<>:"/\\|?*\p{Cc}\p{Cf}\u2028\u2029]/u;
+  return name&&name.trim()===name&&!name.endsWith('.')&&name.length<=220&&UTF.encode(name).length<=240&&
+    !invalid.test(name)&&!/^(?:con|nul|aux|prn|clock\$|conin\$|conout\$|(?:com|lpt)[0-9¹²³])\s*(?:\.|$)/i.test(name)&&
+    !/\.(?:lnk|url|scf|website|library-ms|search-ms|settingcontent-ms|local|desktop)$/i.test(name);
+}
+const makeBlob=parts=>new Blob(parts,{type:'application/octet-stream'});
+async function readFile(f,encrypted){
+  check(f,'请选择所需的文件。');
+  check(Number.isSafeInteger(f.size)&&f.size>=0);
+  if(encrypted)check(f.size>=39&&f.size<=CAP,'加密文件过短或超过 .LHQ 格式上限。');
+  else check(f.size<=LIMIT,'每份原文件不得超过 64 MiB。');
+  let raw;
+  try{raw=new Uint8Array(await f.arrayBuffer())}catch{throw new Notice('读取失败，请检查文件和可用内存。')}
+  if(raw.length!==f.size){clean(raw);throw new Notice('文件已变化，请重新选择。')}
+  if(encrypted)return raw;
+  try{
+    const name=UTF.encode(f.name);
+    check(name.length&&name.length<=1024,'文件名须为 1 至 1024 个 UTF-8 字节。');
+    const p=new Uint8Array(6+name.length+raw.length),v=new DataView(p.buffer);
+    v.setUint16(0,name.length);v.setUint32(2,raw.length);p.set(name,6);p.set(raw,6+name.length);
+    return p;
+  }finally{clean(raw)}
+}
+async function encryptFiles(ks,files,current){
+  const parts=[];
+  try{
+    check(files.every(f=>f&&f.size<=LIMIT),'请为每一栏选择不超过 64 MiB 的文件。');
+    for(const f of files){check(current());parts.push(await readFile(f,false))}
+    const out=await seal(ks,ks.length===2?'LHQ2':'LHQ1',parts,current);
+    check(current());
+    const id=Array.from(random(6),b=>b.toString(16).padStart(2,'0')).join('');
+    return {name:'Mi-'+id+'.LHQ',blob:makeBlob([out])};
+  }finally{parts.forEach(clean)}
+}
+async function decryptFile(key,f,current){
+  const packet=await readFile(f,true);
+  const p=await open(key,packet,true,current);
+  try{
+    check(current());
+    const v=new DataView(p.buffer,p.byteOffset,p.length);
+    const n=v.getUint16(0),size=v.getUint32(2);
+    check(n>0&&n<=1024&&size<=LIMIT&&p.length===6+n+size);
+    const original=decodeUTF(p.subarray(6,6+n)),safe=safeName(original);
+    return {name:safe?original:'已解密文件.bin',renamed:!safe,blob:makeBlob([p.subarray(6+n)])};
+  }finally{clean(p)}
+}
+
+
+const src=$('source'),dst=$('result'),second=$('sourceB');
+const secrets=[$('secret'),$('secretB')],drafts=['',''],files=[null,null];
+let mode=0,dual=false,busy=false,rev=0,url='',timer,last=Date.now(),result='';
+const say=(msg='',bad=false,id='note')=>{
+  const el=$(id);el.textContent=msg;el.classList.toggle('bad',bad);
+  el.setAttribute('role',bad?'alert':'status');
+};
+function hide(){
+  secrets.forEach((field,i)=>{field.type='password';$(i?'showB':'show').textContent='显示'});
+}
+function discard(){
+  rev++;say();
+  dst.value=result='';$('copyOut').disabled=true;
+  $('tag').textContent=mode===1?'等待解密':'等待加密';
+  $('copyKey').disabled=!secrets[0].value.trim();
+  $('copyKeyB').disabled=!secrets[1].value.trim();
+  if(url)URL.revokeObjectURL(url);
+  url='';$('save').removeAttribute('href');$('save').removeAttribute('download');
+  $('download').hidden=true;$('outHint').textContent=$('outName').textContent='';
+}
+function counts(){
+  for(const [field,id] of [[src,'count'],[second,'countB']]){
+    $(id).textContent=field.value.length>200000?'超过上限':mode===1?
+      field.value.length+' 字符':UTF.encode(field.value).length.toLocaleString('zh-CN')+' 字节';
   }
 }
-$('copyKey').onclick = () => copy(true);
-$('copyOut').onclick = () => copy(false);
-for (const event of ['keydown','pointerdown','input']) addEventListener(event,activity);
-document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else { if (Date.now()-lastActive >= 600000) lock(); activity(); } });
-addEventListener('pagehide',lock);
-addEventListener('pageshow', () => {
-  lock();
-  if (ready) say('',false,'tip');
-  activity();
+function reset(){
+  drafts.fill('');src.value=second.value='';
+  files.fill(null);
+  for(const k of ['A','B']){$('file'+k).value='';$('name'+k).textContent='点击选择或拖放文件'}
+  counts();discard();
+}
+function lock(message='已清空密钥和内容，请另行清理剪贴板。'){
+  clearTimeout(timer);last=0;
+  hide();secrets.forEach(f=>f.value='');reset();say(message,false,'tip');
+}
+function expired(){
+  if(last&&Date.now()-last>=600000){lock('已闲置 10 分钟，密钥和内容已清空。');return true}
+  return false;
+}
+function activity(){
+  expired();last=Date.now();clearTimeout(timer);
+  timer=setTimeout(()=>lock('已闲置 10 分钟，密钥和内容已清空。'),600000);
+}
+function layout(){
+  const reading=mode===1;
+  $('app').classList.toggle('pair',dual);
+  $('single').setAttribute('aria-pressed',String(!dual));$('dual').setAttribute('aria-pressed',String(dual));
+  for(const id of ['keyB','dualHint','extra','secondFile'])$(id).hidden=!dual;
+  $('keyTitle').textContent=dual?'真实密钥 A':'共享密钥';
+  $('keyhelp').textContent=dual?'请独立生成并分别备份两把密钥。解密时回到常规模式，只输入其中一把。':'已有 MK1. 可直接粘贴。首次使用请先自检，新密钥请单独备份。';
+  $('generate').textContent=dual?'生成密钥 A':'生成新密钥';
+  $('sendTitle').textContent=dual?'双文本':'发密信';
+  $('readMode').hidden=dual;
+  ['sendMode','readMode','fileMode'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===mode)));
+  $('textPane').hidden=mode===2;$('filePane').hidden=mode!==2;
+  $('from').textContent=dual?'真实文本 A':reading?'密文':'原文';
+  $('to').textContent=reading?'原文':'密文';
+  src.placeholder=reading?'粘贴完整的 MI1. 或 MI2. 密文':'输入消息，最多 64 KiB';
+  dst.placeholder=reading?'验证通过后，在这里阅读消息。':'加密后复制完整密文。';
+  src.classList.toggle('code',reading);dst.classList.toggle('code',!reading);
+  $('copyText').textContent=reading?'复制原文':'复制密文';
+  $('go').textContent=dual?'合并加密为一条密文':reading?'解密消息 →':'加密消息 →';
+  $('fileLabel').textContent=dual?'选择真实文件 A':'选择原文件或 .LHQ';
+  $('encrypt').textContent=dual?'合并加密为一个 .LHQ':'加密文件';
+  $('decrypt').hidden=dual;
+  counts();discard();
+}
+function setPair(next){
+  if(dual===next)return;
+  const any=src.value||second.value||result||url||drafts.some(Boolean)||files.some(Boolean);
+  if(dual&& (any||secrets.some(f=>f.value))){
+    if(!confirm('返回常规模式将清空两把密钥和全部内容。请先备份密钥并保存结果。继续吗？'))return;
+    lock('');
+  }else if(any&&!confirm('切换会清空原有内容和结果，保留第一把密钥。继续吗？'))return;
+  hide();reset();dual=next;
+  if(mode===1)mode=0;
+  say('',false,'tip');layout();
+}
+function selectMode(i){
+  if(i===mode||dual&&i===1)return;
+  if((url||dual&&result)&&!confirm('切换操作会清除当前结果。已复制或下载了吗？'))return;
+  if(mode<2)drafts[mode]=src.value;
+  mode=i;hide();
+  src.value=i<2?drafts[i]:'';
+  layout();
+}
+function process(value){
+  busy=value;
+  for(const id of ['go','encrypt','decrypt','generate','generateB','single','dual','sendMode','readMode','fileMode','selfTest','chooseA','chooseB'])$(id).disabled=value;
+  $('app').setAttribute('aria-busy',String(value));
+}
+function displayDownload(r,decrypt){
+  url=URL.createObjectURL(r.blob);
+  $('save').href=url;$('save').download=r.name;
+  $('save').textContent=decrypt?'下载原文件':'下载 .LHQ';
+  $('outName').textContent=r.name;
+  $('outHint').textContent=decrypt?((r.renamed?'已使用安全名称。':'')+'验证通过，请核实文件来源。'):'已加密，请单独保管密钥。';
+  $('download').hidden=false;$('download').scrollIntoView({block:'nearest'});
+}
+async function run(decrypt){
+  if(busy||expired()||dual&&decrypt)return;
+  hide();discard();process(true);
+  const n=rev,current=()=>!expired()&&rev===n;
+  say(decrypt?'正在验证并解密…':'正在加密…');
+  try{
+    const ks=await keys(secrets[0].value,dual?secrets[1].value:undefined);
+    if(!current())return;
+    if(mode===2){
+      const r=decrypt?await decryptFile(ks[0],files[0],current):await encryptFiles(ks,files.slice(0,ks.length),current);
+      if(!current())return;
+      displayDownload(r,decrypt);say();
+    }else{
+      const text=decrypt?await decryptText(ks[0],src.value,current):await encryptText(ks,dual?[src.value,second.value]:[src.value],current);
+      if(!current())return;
+      result=text;dst.value=text;$('copyOut').disabled=false;
+      $('tag').textContent=decrypt?'已验证并解密':'已加密';
+      say(decrypt?'已解密。请核实来源，结果不能证明没有其他内容。':'请只发送 '+text.slice(0,4)+' 开头的完整密文。');
+      if(matchMedia('(max-width:700px)').matches)dst.scrollIntoView({block:'nearest'});
+    }
+  }catch(e){
+    if(current()){
+      discard();say(e instanceof Notice?e.message:'处理失败，请检查浏览器支持和可用内存。',true);
+      $('note').scrollIntoView({block:'nearest'});
+    }
+  }finally{process(false)}
+}
+async function copy(i){
+  if(expired())return;
+  const isKey=i>=0,field=isKey?secrets[i]:dst,id=isKey?'tip':'note',n=rev;
+  if(isKey){
+    if(!validKey(field.value.trim()))return say('请使用完整的 MK1. 密钥。',true,id);
+    if(!confirm('密钥可能留在剪贴板历史中。请只粘贴到可信位置。继续复制？'))return;
+  }
+  if(expired()||rev!==n)return;
+  try{
+    await navigator.clipboard.writeText(isKey?field.value.trim():result);
+    if(n===rev)say(isKey?'已复制密钥，请及时清理剪贴板。':'已复制结果。',false,id);
+  }catch{
+    if(n!==rev)return;
+    if(isKey){field.type='text';$(i?'showB':'show').textContent='隐藏'}
+    field.focus();field.select();
+    let copied=false;
+    try{field.setSelectionRange(0,field.value.length);copied=document.execCommand('copy')}catch{}
+    if(copied)hide();
+    say(copied?'已复制，请及时清理剪贴板。':'请手动复制选中的文字，用完请隐藏密钥。',!copied,id);
+  }
+}
+secrets.forEach((field,i)=>{
+  const suffix=i?'B':'',toggle=$('show'+suffix);
+  field.oninput=()=>{discard();say('',false,'tip')};
+  toggle.onclick=()=>{
+    const masked=field.type==='password';hide();
+    if(masked){field.type='text';toggle.textContent='隐藏'}
+  };
+  $('generate'+suffix).onclick=()=>{
+    if(field.value&&!confirm('替换这把密钥？请确认已备份旧密钥，否则旧内容将无法解密。'))return;
+    try{
+      field.value=generate();hide();discard();
+      say('已生成新密钥。请立即复制并单独备份。',false,'tip');
+    }catch{say('无法生成安全密钥。',true,'tip')}
+  };
+  $('copyKey'+suffix).onclick=()=>copy(i);
+  const k=i?'B':'A',input=$('file'+k),button=$('choose'+k);
+  function choose(file){
+    discard();files[i]=file;input.value='';
+    $('name'+k).textContent=file?file.name.replace(/[\p{Cc}\p{Cf}]/gu,'_')+' · '+file.size.toLocaleString('zh-CN')+' 字节':'点击选择或拖放文件';
+    if(file?.size>(dual?LIMIT:CAP))say('文件超过上限，请重新选择。',true);
+  }
+  button.onclick=()=>input.click();
+  input.onchange=()=>{if(input.files.length)choose(input.files[0])};
+  button.ondragover=e=>{e.preventDefault();button.classList.add('drag')};
+  button.ondragleave=()=>button.classList.remove('drag');
+  button.ondrop=e=>{
+    e.preventDefault();button.classList.remove('drag');if(busy)return;
+    activity();
+    const t=e.dataTransfer;
+    if(t.files.length!==1||t.items[0]?.webkitGetAsEntry?.()?.isDirectory){choose(null);say('每栏请拖入一个文件，不支持文件夹。',true);return}
+    choose(t.files[0]);
+  };
 });
-$('generate').disabled = !ready;
-$('selfTest').disabled = !ready;
-$('selfTest').onclick = async () => {
-  try {
-    const k = await MiXin.load(MiXin.generate());
-    const x = 'MiXin 浏览器测试 ✅';
-    if (await MiXin.open(k,await MiXin.seal(k,x)) !== x) throw Error();
-    say('自检通过：本机加密和解密正常，未使用正式密钥。',false,'tip');
-  } catch { say('自检失败，请尝试 Safari。',true,'tip'); }
+for(const type of ['dragover','drop'])document.addEventListener(type,e=>e.preventDefault());
+$('copyOut').onclick=()=>copy(-1);
+$('single').onclick=()=>setPair(false);$('dual').onclick=()=>setPair(true);
+['sendMode','readMode','fileMode'].forEach((id,i)=>$(id).onclick=()=>selectMode(i));
+src.oninput=second.oninput=()=>{discard();counts()};
+$('reset').onclick=reset;$('clear').onclick=()=>lock();
+$('go').onclick=()=>run(mode===1);$('encrypt').onclick=()=>run(false);$('decrypt').onclick=()=>run(true);
+$('save').onclick=e=>{if(expired()||!url)e.preventDefault()};
+$('selfTest').onclick=async()=>{
+  if(busy)return;
+  process(true);
+  const n=rev,current=()=>!expired()&&n===rev;
+  try{
+    const ks=await keys(generate(),generate());
+    const t=['自检 A','自检 B'];
+    for(const group of [[ks[0]],ks]){
+      const s=await encryptText(group,t.slice(0,group.length),current);
+      for(const [i,k] of group.entries())check(await decryptText(k,s,current)===t[i]);
+    }
+    if(current())say('单密钥和双密钥自检通过，仅使用临时密钥。',false,'tip');
+  }catch{if(current())say('自检失败，请勿输入正式密钥。',true,'tip')}
+  finally{process(false)}
 };
-lock();
-if (ready) say('',false,'tip');
-activity();
+for(const type of ['pointerdown','input','keydown'])addEventListener(type,activity,true);
+addEventListener('blur',hide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else expired()});
+addEventListener('pagehide',()=>lock(''));
+addEventListener('pageshow',()=>{lock('');activity()});
+layout();lock('');activity();$('app').disabled=false;$('support').hidden=true;
+})();
 </script>
 </body>
 </html>
